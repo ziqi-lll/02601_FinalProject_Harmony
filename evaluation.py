@@ -17,7 +17,7 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 import numpy as np
 import pandas as pd
-from sklearn.metrics import silhouette_score
+from sklearn.metrics import silhouette_score, silhouette_samples
 from sklearn.neighbors import NearestNeighbors
 
 from harmony import run_harmony
@@ -290,14 +290,22 @@ def plot_diagnostics(ours, reference, timing, per_pc, path):
     plt.close(fig)
 
 
-def make_simulation(random_state=123):
+def make_simulation(random_state=123, strength=1.0, unbalanced=False):
     """
     Written by Zhe Zhang
+    Modified by Ziqi Liu
     
     Create 900 cells with three known types and three known batch shifts."""
     rng = np.random.default_rng(random_state)
     cell_types = np.repeat(np.arange(3), 300)
-    batches = np.tile(np.repeat(np.arange(3), 100), 3)
+    if unbalanced:
+        batches = np.concatenate([
+            np.repeat(np.arange(3), [150, 100, 50]),
+            np.repeat(np.arange(3), [50, 150, 100]),
+            np.repeat(np.arange(3), [100, 50, 150])
+        ])
+    else:
+        batches = np.tile(np.repeat(np.arange(3), 100), 3)
 
     centers = np.zeros((3, 12))
     centers[np.arange(3), np.arange(3)] = 7.0
@@ -305,7 +313,7 @@ def make_simulation(random_state=123):
 
     shifts = np.zeros((3, 12))
     shifts[:, 3:5] = [[-2.5, 1.5], [0.0, -3.0], [2.5, 1.5]]
-    observed = clean + shifts[batches]
+    observed = clean + strength * shifts[batches]
 
     metadata = pd.DataFrame({
         "source": ["batch_" + str(batch) for batch in batches],
@@ -313,13 +321,39 @@ def make_simulation(random_state=123):
     })
     return clean, observed, metadata
 
+def batch_silhouette(embedding, metadata):
+    """
+    Written by Ziqi Liu
+    Calculate the mean absolute batch silhouette
+    within each cell type.
+    """
+    scores = []
+    cell_types = metadata["cell_type"].to_numpy()
+    batches = metadata["source"].to_numpy()
 
-def evaluate_simulation(parameters, output_dir):
+    for cell_type in np.unique(cell_types):
+        mask = cell_types == cell_type
+        values = silhouette_samples(
+            embedding[mask],
+            batches[mask]
+        )
+
+        scores.append(np.mean(np.abs(values)))
+
+    return np.mean(scores)
+
+
+def evaluate_one_simulation(parameters, output_dir, strength, unbalanced):
     """
     Wirtten by Zhe Zhang
+    Modified by Ziqi Liu
     
-    Compare artificial clean data, shifted data, and corrected data."""
-    clean, observed, metadata = make_simulation()
+    Compare artificial clean data, shifted data, and corrected data.
+    """
+    clean, observed, metadata = make_simulation(
+        strength=strength,
+        unbalanced=unbalanced
+    )
     settings = dict(parameters)
     settings["nclust"] = 3
 
@@ -340,9 +374,12 @@ def evaluate_simulation(parameters, output_dir):
         centered_clean = clean - clean.mean(axis=0)
         rmse = np.sqrt(np.mean((centered - centered_clean) ** 2))
         silhouette = silhouette_score(coordinates, metadata["cell_type"])
+        batch_score = batch_silhouette(coordinates, metadata)
 
-        result = {"method": method, "centered_rmse_to_clean": float(rmse),
-                  "cell_type_silhouette": float(silhouette)}
+        result = {"method": method,
+                  "centered_rmse_to_clean": float(rmse),
+                  "cell_type_silhouette": float(silhouette),
+                  "batch_silhouette": float(batch_score}
         result.update(mixing_metrics(coordinates, metadata["source"]))
         rows.append(result)
 
@@ -361,3 +398,35 @@ def evaluate_simulation(parameters, output_dir):
     fig.savefig(output_dir / "simulation.png", dpi=160)
     plt.close(fig)
     return metrics
+
+
+def evaluate_simulation(parameters, output_dir):
+    """
+    Written by Ziqi Liu
+    
+    Run simulations with different batch strengths
+    and cell type distributions
+    """
+    experiments = [
+        ("no_effect", 0, False),
+        ("weak", 0.5, False),
+        ("original", 1, False),
+        ("strong", 2, False),
+        ("unbalanced", 1, True)
+    ]
+
+    results = []
+
+    for name, strength, unbalanced in experiments:
+
+        folder = output_dir / name
+        folder.mkdir(exist_ok=True)
+
+        metrics = evaluate_one_simulation(
+            parameters, folder, strength, unbalanced
+        )
+
+        metrics["experiment"] = name
+        results.append(metrics)
+
+    return pd.concat(results, ignore_index=True)

@@ -1,4 +1,4 @@
-"""Run Preprocessing -> Harmony -> Evaluation with 7 focused outputs.
+"""Run Preprocessing -> Harmony -> Evaluation on real and simulated datasets.
 
 Run: python main.py
 Only figures and metrics needed for a concise Harmony2 replication report are saved.
@@ -121,6 +121,10 @@ def main():
 
     print("[6/6] Known-truth simulation and summary", flush=True)
     simulation = evaluate_simulation(HARMONY, OUTPUT_DIR)
+    simulation.to_csv(
+    OUTPUT_DIR / "all_simulation_metrics.csv",
+    index=False
+    )
     reference_objective = reference.objective_harmony
     reference_converged = len(reference_objective) >= 2 and objective_converged(
         reference_objective[-2], reference_objective[-1], HARMONY["epsilon_harmony"]
@@ -153,7 +157,7 @@ def main():
         ],
     }
     write_json(OUTPUT_DIR / "run_summary.json", summary)
-    print("\nCompleted. 7 focused output files in:", OUTPUT_DIR, flush=True)
+    print("\nCompleted. Results saved in:", OUTPUT_DIR, flush=True)
     print(mixing.to_string(index=False), flush=True)
     print("\nPython vs reference:", json.dumps(agreement, indent=2), flush=True)
 

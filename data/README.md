@@ -20,14 +20,16 @@ Its expression matrix was verified to match the combined `X` matrices
 of the five corresponding downloaded expression files after aligning
 cells by dataset and barcode.
 
+## Files
+
+- `LV_raw.h5ad`: Contains the raw gene expression matrix and cell metadata.
+- `human_mt_gene_ids.txt`: Contains human mitochondrial gene IDs used for quality control.
+
 ## Local Setup
 
-Place the combined data file at:
+Both files are included in this repository. No additional data downloads are required.
 
-    data/LV_raw.h5ad
-
-The combined file is not included in this repository because it exceeds
-the 25 MB browser upload limit shown by GitHub.
+The raw data are processed through quality control, filtering, normalization, feature selection, and PCA before Harmony batch correction.
 
 ## Analysis
 

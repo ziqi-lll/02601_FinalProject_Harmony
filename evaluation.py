@@ -379,7 +379,7 @@ def evaluate_one_simulation(parameters, output_dir, strength, unbalanced):
         result = {"method": method,
                   "centered_rmse_to_clean": float(rmse),
                   "cell_type_silhouette": float(silhouette),
-                  "batch_silhouette": float(batch_score}
+                  "batch_silhouette": float(batch_score)}
         result.update(mixing_metrics(coordinates, metadata["source"]))
         rows.append(result)
 

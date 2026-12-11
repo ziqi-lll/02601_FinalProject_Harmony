@@ -23,7 +23,13 @@ from sklearn.decomposition import PCA
 
 
 def load_input(file_path, source_key):
-    """Load an h5ad file and return the data and its source labels."""
+    
+
+    """
+    written by Zhe Zhang
+
+    Load an h5ad file and return the data and its source labels.
+    """
     adata = ad.read_h5ad(file_path)
 
     # Make sure the input contains cells and genes.
@@ -61,7 +67,10 @@ def load_input(file_path, source_key):
 
 
 def calculate_qc_metrics(adata, mito_gene_ids):
-    """Calculate cell QC using the original, unfiltered counts.
+    """
+    written by Zhe Zhang
+
+    Calculate cell QC using the original, unfiltered counts.
 
     mito_gene_ids contains the 37 human mitochondrial Ensembl gene IDs.
     Ensembl version suffixes (such as '.5') are ignored.
@@ -106,7 +115,12 @@ def calculate_qc_metrics(adata, mito_gene_ids):
 
 
 def filter_cells(adata, min_genes=200, max_mito=20):
-    """Keep cells with enough genes and sufficiently low mitochondrial % ."""
+    """
+
+     written by Zhe Zhang
+
+    
+    Keep cells with enough genes and sufficiently low mitochondrial % ."""
     enough_counts = adata.obs["total_counts"] > 0
     enough_genes = adata.obs["n_genes"] >= min_genes
     low_mito = adata.obs["pct_mito"] < max_mito
@@ -122,7 +136,10 @@ def filter_cells(adata, min_genes=200, max_mito=20):
 
 
 def filter_genes(adata, min_cells=3):
-    """Keep genes expressed in at least min_cells retained cells."""
+    """
+     written by Zhe Zhang
+    
+    Keep genes expressed in at least min_cells retained cells."""
     if not isinstance(min_cells, (int, np.integer)) or min_cells < 1:
         raise ValueError("min_cells must be a positive integer.")
 
@@ -141,7 +158,10 @@ def filter_genes(adata, min_cells=3):
 
 
 def normalize_log1p(adata, target_sum=1e4):
-    """Normalize each cell's retained-gene counts, then apply log1p.
+    """
+    written by Zhe Zhang
+    
+    Normalize each cell's retained-gene counts, then apply log1p.
 
     adata.layers['counts'] saves the counts before normalization.
     QC values in adata.obs still describe the original (pre-filter) counts.
@@ -181,7 +201,10 @@ def normalize_log1p(adata, target_sum=1e4):
 
 
 def mean_variance(x):
-    """Return each gene's mean and sample variance (ddof=1)."""
+    """
+    written by Zhe Zhang
+    
+    Return each gene's mean and sample variance (ddof=1)."""
     x = x.astype(np.float64)
     n_cells = x.shape[0]
 
@@ -209,7 +232,10 @@ def mean_variance(x):
 
 
 def dispersion_scores(x, n_bins=20):
-    """Score genes using standardized log(variance / mean) within mean bins.
+    """
+    written by Zhe Zhang
+    
+    Score genes using standardized log(variance / mean) within mean bins.
 
     Input x contains normalized counts BEFORE log1p, not log-transformed data.
     This is the original project's educational dispersion-based HVG method,
@@ -254,7 +280,11 @@ def dispersion_scores(x, n_bins=20):
 
 
 def select_highly_variable_genes(adata, source_key, n_top_genes=2000, n_bins=20):
-    """Choose HVGs for each source, then combine the source-level selections.
+    """
+    
+    written by Zhe Zhang, with the help of AI
+    
+    Choose HVGs for each source, then combine the source-level selections.
 
     Priority 1: a gene is selected in more sources.
     Priority 2: the gene has a better (smaller) median selected rank.
@@ -342,7 +372,10 @@ def select_highly_variable_genes(adata, source_key, n_top_genes=2000, n_bins=20)
 
 
 def calculate_pca(adata, n_components=30, clip_value=10.0, random_state=0):
-    """Scale and clip HVGs, then calculate PCA on the selected genes."""
+    """
+    written by Zhe Zhang, half with the help of AI 
+    
+    Scale and clip HVGs, then calculate PCA on the selected genes."""
     mask = adata.var["highly_variable"].to_numpy()
 
     # Only HVGs are used for PCA. This is the step that becomes dense.

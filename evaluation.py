@@ -402,7 +402,11 @@ def evaluate_one_simulation(parameters, output_dir, strength, unbalanced):
         axes[1, column].scatter(coordinates[:, 3], coordinates[:, 4], c=np.asarray(COLORS)[batches], s=6, alpha=0.6)
         axes[0, column].set(title=method, xlabel="Biology dimension 1", ylabel="Biology dimension 2")
         axes[1, column].set(xlabel="Batch dimension 4", ylabel="Batch dimension 5")
-    fig.suptitle("Controlled simulation | top: known cell type | bottom: known batch")
+    composition = "unbalanced" if unbalanced else "balanced"
+    fig.suptitle(
+        f"Controlled simulation | strength={strength:g} | {composition}\n"
+        "Top: known cell type | bottom: known batch"
+    )
     fig.savefig(output_dir / "simulation.png", dpi=160)
     plt.close(fig)
     return metrics

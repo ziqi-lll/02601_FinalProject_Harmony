@@ -171,7 +171,7 @@ Running the program again will overwrite previous output files with the same nam
 
 ## 8. Documentation
 
-For more information about the scientific background, mathematical methods, implementation, experimental results, and limitations, please refer to the [Project Documentation](Documentation.pdf).
+For more information about the scientific background, mathematical methods, implementation, experimental results, and limitations, please refer to the Documentation.pdf.
 
 ## 9. References
 

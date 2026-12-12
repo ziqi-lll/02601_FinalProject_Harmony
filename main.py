@@ -66,6 +66,7 @@ def main():
     input_shape = list(adata.shape)
     mito_ids = set(MITO_PATH.read_text().splitlines())
     adata = calculate_qc_metrics(adata, mito_ids)
+    mitochondrial_genes_in_input = int(adata.var["is_mito"].sum())
     before_obs = adata.obs.copy()
 
     print("[2/6] Preprocessing and PCA", flush=True)
@@ -135,7 +136,7 @@ def main():
         "after_cell_qc_shape": after_cell_shape,
         "after_gene_filter_shape": after_gene_shape,
         "pca_shape": list(pcs.shape),
-        "mitochondrial_genes_in_input": int(adata.var["is_mito"].sum()),
+        "mitochondrial_genes_in_input": mitochondrial_genes_in_input,
         "highly_variable_genes": int(adata.var["highly_variable"].sum()),
         "pca_cumulative_variance": float(adata.uns["pca"]["variance_ratio"].sum()),
         "preprocessing_parameters": PREPROCESSING,
